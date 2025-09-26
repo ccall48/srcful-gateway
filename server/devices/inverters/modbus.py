@@ -117,9 +117,9 @@ class Modbus(Device, ABC):
             # Merge the always-included data with the non-verbose res dictionary
             res = {**self.always_included, **res}
 
-        logger.debug("Harvest payload: %s", str(res))
-
         if res:
+            # logger.info("Read %d registers", len(res))
+            logger.debug("Harvest payload: %s", str(res))
             return res
         else:
             raise Exception("readHarvestData() - res is empty")
@@ -223,6 +223,9 @@ class Modbus(Device, ABC):
         
         der_data.format = HarvestDataType.JSON.value
         der_data.version = self.profile.version
+        
+        # Use the to_dict to log the data in a format-friendly way
+        # logger.info("DER Data: %s", der_data.to_dict())
         
         return der_data 
     

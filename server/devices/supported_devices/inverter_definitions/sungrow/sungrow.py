@@ -102,13 +102,13 @@ class SungrowProfile(ModbusProfile):
             battery.SoC_nom_fract = val / 100.0  # Convert percentage to fraction
 
         # Battery energy totals - flattened
-        val = decode(13026)
-        if val is not None:
-            battery.total_charge_Wh = val * 1000
-
         val = decode(13040)
         if val is not None:
             battery.total_charge_Wh = val * 1000
+
+        val = decode(13026)
+        if val is not None:
+            battery.total_discharge_Wh = val * 1000
 
         # === METER SECTION - Flattened structure ===
         # L1 phase - flattened

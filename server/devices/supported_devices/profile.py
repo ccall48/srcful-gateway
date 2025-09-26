@@ -4,7 +4,10 @@ from ..profile_keys import ProfileKey, RegistersKey, EndiannessKey, FunctionCode
 from ..common.types import ModbusDevice
 from server.devices.supported_devices.data_models import DERData
 from ..registerValue import RegisterValue
+import logging
 
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.DEBUG)
 
 class BaseProfile(ABC):
 
@@ -81,6 +84,7 @@ class ModbusProfile(DeviceProfile):
                                entry[RegistersKey.SCALE_FACTOR],
                                entry[RegistersKey.ENDIANNESS])
             _, value = rv._interpret_value(raw)
+            logger.debug(f"Decoded value for register {addr}: {value}")
             return value
         return decode
     """Modbus profile class. Used to define register intervals for Modbus profiles."""
@@ -138,7 +142,7 @@ class ModbusProfile(DeviceProfile):
     def get_registers(self) -> List[RegisterInterval]:
         return self.registers
     
-    def harvest_to_ders(payload: dict) -> DERData:
+    def harvest_to_ders(self, payload: dict) -> DERData:
         return DERData()
     
     def harvest_to_decoded_dict(self, payload: dict | str) -> dict:

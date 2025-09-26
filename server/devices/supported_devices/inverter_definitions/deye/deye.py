@@ -8,8 +8,6 @@ from ....profile_keys import (
 )
 from ...profile import ModbusProfile
 from ....common.types import ModbusDevice
-from ....registerValue import RegisterValue
-from .definitions_slim import deye_profile as slim_deye_profile
 from .definitions import deye_profile as full_deye_profile
 from ...data_models import DERData, PVData, BatteryData, MeterData
 import logging
@@ -28,33 +26,33 @@ class DeyeProfile(ModbusProfile):
     def profile_is_valid(self, device: ModbusDevice) -> bool:
         return True
     
-    def harvest_to_decoded_dict(self, raw_register_values: dict) -> dict:
-        decode = self.create_decoder(raw_register_values, full_deye_profile[ProfileKey.REGISTERS])
+    # def harvest_to_decoded_dict(self, payload: dict) -> dict:
+    #     decode = self.create_decoder(payload, full_deye_profile[ProfileKey.REGISTERS])
         
-        registers = {}
+    #     registers = {}
         
-        inv_output_total_active_power = decode(636)
-        battery_output_power = decode(590)
-        grid_active_power = decode(607)
+    #     inv_output_total_active_power = decode(636)
+    #     battery_output_power = decode(590)
+    #     grid_active_power = decode(607)
 
-        # for register in full_deye_profile[ProfileKey.REGISTERS]:
-        #     val = decode(register.get(RegistersKey.START_REGISTER))
+    #     # for register in full_deye_profile[ProfileKey.REGISTERS]:
+    #     #     val = decode(register.get(RegistersKey.START_REGISTER))
             
-        #     if val is not None:
-        #         registers[register.get(RegistersKey.START_REGISTER)] = {
-        #             "name": register.get(RegistersKey.NAME, ""),
-        #             "value": val,
-        #             "description": register.get(RegistersKey.DESCRIPTION, ""),
-        #         }
+    #     #     if val is not None:
+    #     #         registers[register.get(RegistersKey.START_REGISTER)] = {
+    #     #             "name": register.get(RegistersKey.NAME, ""),
+    #     #             "value": val,
+    #     #             "description": register.get(RegistersKey.DESCRIPTION, ""),
+    #     #         }
 
-        return {"registers": registers}
+    #     return {"registers": registers}
 
-    def harvest_to_ders(self, raw_register_values: dict) -> DERData:
+    def harvest_to_ders(self, payload: dict) -> DERData:
         """Decode raw register values into three sections: PV, Battery, Meter"""
-        if not raw_register_values:
+        if not payload:
             return DERData()
 
-        decode = self.create_decoder(raw_register_values, full_deye_profile[ProfileKey.REGISTERS])
+        decode = self.create_decoder(payload, full_deye_profile[ProfileKey.REGISTERS])
         is_high_voltage = decode(0) == 6
 
         def scale_voltage(val: float) -> float:

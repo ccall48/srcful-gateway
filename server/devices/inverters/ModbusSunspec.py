@@ -145,7 +145,7 @@ class ModbusSunspec(TCPDevice):
     def _is_open(self) -> bool:
         return bool(self.client and self.client.is_connected())
 
-    def _read_harvest_data(self, force_verbose=False) -> dict:
+    def _read_harvest_data(self, force_verbose=True) -> dict:
         try:
             if self.inverter is not None:
                 self.inverter.read()
@@ -158,9 +158,8 @@ class ModbusSunspec(TCPDevice):
 
             if force_verbose:
                 payload_verbose = self.client.get_dict()
-                logger.debug("Payload verbose: %s", payload_verbose)
-                logger.debug("Values: %s", payload_verbose.values())
-
+                # logger.info("Payload verbose: %s", payload_verbose)
+                # logger.info("Values: %s", payload_verbose.values())
                 return payload_verbose
             else:
 

@@ -3,12 +3,12 @@ from .profile import ModbusProfile
 # Inverter definitions
 from .inverter_definitions.huawei.huawei import HuaweiProfile
 from .inverter_definitions.huawei.huawei_hybrid import HuaweiHybridProfile
-from .inverter_definitions.solaredge import SolarEdgeProfile
+from .inverter_definitions.solaredge.solaredge import SolarEdgeProfile
 from .inverter_definitions.solaredge_us import SolarEdgeUsProfile
 from .inverter_definitions.sungrow.sungrow import SungrowProfile
 from .inverter_definitions.sungrow.sungrow_sf import SungrowSFProfile
-from .inverter_definitions.sma import SmaProfile
-from .inverter_definitions.fronius import FroniusProfile
+from .inverter_definitions.sma.sma import SmaProfile
+from .inverter_definitions.fronius.fronius import FroniusProfile
 from .inverter_definitions.fronius_sf import FroniusSFProfile
 from .inverter_definitions.deye.deye import DeyeProfile
 from .inverter_definitions.deye_micro import DeyeMicroProfile

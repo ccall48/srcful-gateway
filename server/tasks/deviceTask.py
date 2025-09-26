@@ -121,6 +121,10 @@ class DeviceTask(Task):
                 # topic = f"decoded/{device_sn}/json/v1"
                 # self.bb.mqtt_service.publish(topic, all_decoded)
                 
+                
+                logger.debug(f"PV: {der_data.pv.to_dict() if der_data.pv else 'N/A'}")
+                logger.debug(f"Battery: {der_data.battery.to_dict() if der_data.battery else 'N/A'}")
+                logger.debug(f"Meter: {der_data.meter.to_dict() if der_data.meter else 'N/A'}")
                 logger.debug(f"Published harvest data for device {device_sn} to MQTT")
                 logger.debug(f"Current BB Time: {self.bb.time_ms()}")
                 logger.debug(f"This reading was {self.bb.time_ms() - self.last_reading_ms} ms")

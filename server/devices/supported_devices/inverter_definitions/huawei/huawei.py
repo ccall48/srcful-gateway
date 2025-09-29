@@ -45,7 +45,7 @@ class HuaweiProfile(ModbusProfile):
         if val is not None:
             pv.rated_power_W = val * 1000
 
-        val = decode(32016)
+        val = decode(32064)
         if val is not None:
             pv.W = val * -1  # Negative for generation
 

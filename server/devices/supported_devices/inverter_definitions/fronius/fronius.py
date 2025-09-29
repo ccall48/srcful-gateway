@@ -57,7 +57,7 @@ class FroniusProfile(ModbusProfile):
         rated_power = safe_float(decode(40134))  # WRtg - Maximum rated power in watts
         rated_power_sf = safe_float(decode(40135))  # WRtg_SF - Scale factor for maximum rated power
         if rated_power is not None and rated_power_sf is not None:
-            pv.rated_power_W = rated_power * rated_power_sf
+            pv.rated_power_W = rated_power * (10 ** rated_power_sf)
 
         # DC Power (PV generation, always negative for generation)
         val = safe_float(decode(40107))  # DCW - DC Power value (Total power of all DC inputs)
@@ -70,9 +70,9 @@ class FroniusProfile(ModbusProfile):
         mppt1_current = safe_float(decode(40282))  # 1_DCA - DC Current String 1
         mppt1_current_sf = safe_float(decode(40265))  # DCA_SF - Current Scale Factor
         if mppt1_voltage is not None and mppt1_voltage_sf is not None:
-            pv.mppt1_V = mppt1_voltage * mppt1_voltage_sf
+            pv.mppt1_V = mppt1_voltage * (10 ** mppt1_voltage_sf)
         if mppt1_current is not None and mppt1_current_sf is not None:
-            pv.mppt1_A = mppt1_current * mppt1_current_sf
+            pv.mppt1_A = mppt1_current * (10 ** mppt1_current_sf)
 
         # MPPT2 data (String 2 from Multiple MPPT model)
         mppt2_voltage = safe_float(decode(40303))  # 2_DCV - DC Voltage String 2
@@ -80,14 +80,14 @@ class FroniusProfile(ModbusProfile):
         mppt2_current = safe_float(decode(40302))  # 2_DCA - DC Current String 2
         mppt2_current_sf = safe_float(decode(40265))  # DCA_SF - Current Scale Factor (same as MPPT1)
         if mppt2_voltage is not None and mppt2_voltage_sf is not None:
-            pv.mppt2_V = mppt2_voltage * mppt2_voltage_sf
+            pv.mppt2_V = mppt2_voltage * (10 ** mppt2_voltage_sf)
         if mppt2_current is not None and mppt2_current_sf is not None:
-            pv.mppt2_A = mppt2_current * mppt2_current_sf
+            pv.mppt2_A = mppt2_current * (10 ** mppt2_current_sf)
 
         # Heat sink temperature
-        val = safe_float(decode(40111))  # TmpSnk - Coolant or Heat Sink Temperature
-        if val is not None:
-            pv.heatsink_C = val
+        # val = safe_float(decode(40111))  # TmpSnk - Coolant or Heat Sink Temperature (Not supported)
+        # if val is not None:
+        #     pv.heatsink_C = val
 
         # Total generation energy
         val = safe_float(decode(40101))  # WH - AC Lifetime Energy production
@@ -104,26 +104,26 @@ class FroniusProfile(ModbusProfile):
         
         # Apply scale factors and calculate battery power
         if charge_rate is not None and max_charge_power is not None and charge_discharge_sf is not None and max_charge_power_sf is not None:
-            scaled_charge_rate = charge_rate * charge_discharge_sf
-            scaled_max_power = max_charge_power * max_charge_power_sf
+            scaled_charge_rate = charge_rate * (10 ** charge_discharge_sf)
+            scaled_max_power = max_charge_power * (10 ** max_charge_power_sf)
             battery.W = (scaled_charge_rate / 100.0) * scaled_max_power  # Positive for charging
         elif discharge_rate is not None and max_charge_power is not None and charge_discharge_sf is not None and max_charge_power_sf is not None:
-            scaled_discharge_rate = discharge_rate * charge_discharge_sf
-            scaled_max_power = max_charge_power * max_charge_power_sf
+            scaled_discharge_rate = discharge_rate * (10 ** charge_discharge_sf)
+            scaled_max_power = max_charge_power * (10 ** max_charge_power_sf)
             battery.W = -(scaled_discharge_rate / 100.0) * scaled_max_power  # Negative for discharging
 
         # Battery State of Charge (already as percentage, convert to fraction)
         soc_percent = safe_float(decode(40321))  # ChaState - Currently available energy as percent
         soc_sf = safe_float(decode(40335))  # Scale factor for state of charge
         if soc_percent is not None and soc_sf is not None:
-            scaled_soc = soc_percent * soc_sf
+            scaled_soc = soc_percent * (10 ** soc_sf)
             battery.SoC_nom_fract = scaled_soc / 100.0  # Convert % to fraction
 
         # Battery voltage
         battery_voltage = safe_float(decode(40323))  # InBatV - Internal battery voltage
         battery_voltage_sf = safe_float(decode(40337))  # Scale factor for battery voltage
         if battery_voltage is not None and battery_voltage_sf is not None:
-            battery.V = battery_voltage * battery_voltage_sf
+            battery.V = battery_voltage * (10 ** battery_voltage_sf)
 
         # === METER SECTION ===
         # Grid frequency

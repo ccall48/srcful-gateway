@@ -47,7 +47,7 @@ class HuaweiProfile(ModbusProfile):
 
         val = decode(32064)
         if val is not None:
-            pv.W = val * -1  # Negative for generation
+            pv.W = val * 1000 * -1  # Negative for generation
 
         # MPPT1 - flattened
         mppt1_voltage = decode(32016)

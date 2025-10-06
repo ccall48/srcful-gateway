@@ -16,8 +16,8 @@ from .inverter_definitions.growatt import GrowattProfile
 from .inverter_definitions.goodwe import GoodWeProfile
 from .inverter_definitions.ferroamp import FerroampProfile
 from .inverter_definitions.sofar import SofarProfile
-from .inverter_definitions.solis import SolisProfile
-from .inverter_definitions.solis_hybrid import SolisHybridProfile
+from .inverter_definitions.solis.solis import SolisProfile
+from .inverter_definitions.solis.solis_hybrid import SolisHybridProfile
 from .inverter_definitions.solax import SolaxProfile
 from .inverter_definitions.unknown import UnknownProfile
 

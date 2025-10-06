@@ -68,11 +68,13 @@ class ModbusProfile(DeviceProfile):
         def decode(addr: int):
             entry = reg_defs.get(addr)
             if not entry:
+                logger.debug(f"No register definition found for address {addr}")
                 return None
             size = entry[RegistersKey.NUM_OF_REGISTERS]
             try:
                 regs = [raw_register_values[addr + i] for i in range(size)]
             except KeyError:
+                logger.debug(f"Register values not found for address range {addr} to {addr + size - 1}")
                 return None
             raw = bytearray()
             for r in regs:

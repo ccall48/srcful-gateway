@@ -208,6 +208,11 @@ sma_profile = {
         },  # DC_Current_Input_1, DC_Voltage_Input_1, Active_Power_All_Phases
         {
             RegistersKey.FUNCTION_CODE: FunctionCodeKey.READ_INPUT_REGISTERS,
+            RegistersKey.START_REGISTER: 30803, # Temporary fix for frequency
+            RegistersKey.NUM_OF_REGISTERS: 2,
+        },
+        {
+            RegistersKey.FUNCTION_CODE: FunctionCodeKey.READ_INPUT_REGISTERS,
             RegistersKey.START_REGISTER: 30843,
             RegistersKey.NUM_OF_REGISTERS: 10,
         },  # Battery_Current, Battery_State_of_Charge, Battery_Temperature, Battery_Voltage

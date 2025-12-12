@@ -1,0 +1,111 @@
+# Srcful & Helium Gateway
+
+# version: "2.4"
+
+x-environment: &shared_env
+  - REST_SERVICE_PORT: 5000 # should correspond to the port in the web service below
+  - REST_SERVICE_PORT_INTERNAL: 5000 # should correspond to the port in the web service below
+
+services:
+  # Reverse proxy service
+  traefik:
+    build: ./traefik
+    container_name: eGW-traefik
+    ports:
+      - "80:80"
+      - "8080:8080"
+    restart: always
+    networks:
+      - web-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # React web client
+  client-web:
+    build: ./client-web
+    container_name: eGW-client-web
+    restart: always
+    networks:
+      - web-network
+    ports:
+      - "5005:80"  # Temporary direct access for testing
+
+  web:
+    build: ./server
+    container_name: eGW-web
+    ports:
+      - 5000:5000
+    restart: always
+    network_mode: host
+    privileged: true
+    environment:
+      <<: *shared_env
+      MQTT_BROKER_HOST: prod-mqtt-edge-01.srcful.dev
+      MQTT_BROKER_PORT: 8883
+    labels:
+      io.balena.features.dbus: 1 # needed for the wifi provisioning calls
+      io.balena.features.supervisor-api: 1 # needed to get the ip of the device when running on balena os in server/balena_get_host_ip.sh
+    volumes:
+      - srcful-data:/data/srcful
+
+  bluetooth:
+    build: ./bluetooth
+    container_name: eGW-ble
+    privileged: true
+    network_mode: host # could be needed for ble communication, test?
+    environment:
+      <<: *shared_env
+      GPIO_BUTTON_PIN: 7
+    restart: unless-stopped
+    labels:
+      io.balena.features.dbus: 1 # needed for ble communication over bluez
+      io.balena.features.kernel-modules: 1 # why needed? test?
+      io.balena.features.sysfs: 1 # needed to set the bluetooth parameters in bluetooth/docker_entrypoint.sh
+    depends_on:
+      - web
+
+  gwmp-mux:
+    image: ghcr.io/thingsixfoundation/gwmp-mux:latest
+    container_name: gwmp-mux
+    restart: always
+    network_mode: host
+    command: "--host 1700 --client 127.0.0.1:1680 --client IP:PORT --client IP:PORT"
+    depends_on:
+      - packet-forwarder
+
+  gateway-rs:
+    build: ./gateway-rs
+    restart: always
+    network_mode: host
+    devices:
+      - /dev/i2c-1
+    expose:
+      - "1680"
+    environment:
+      - GATEWAY_SETTINGS=/app/settings.toml
+
+  packet-forwarder:
+    build: ./udp-packet-forwarder
+    restart: always
+    privileged: true # set this to true or define the required devices to share with the container under the `devices` tag below
+    network_mode: host # required to read host interface MAC instead of virtual one, you don't need this if you set the GATEWAY_EUI manually
+    environment:
+      MODEL: "RAK7248"
+      USE_LIBGPIOD: 1
+      RESET_GPIO: 25
+      HAS_GPS: 0
+      # Set GPS_DEV to a dummy value to prevent the packet forwarder from trying to initialize the GPS
+      GPS_DEV: /dev/null
+      # Helium settings
+      SERVER_HOST: 127.0.0.1
+      SERVER_PORT: 1700
+      #depends_on:
+      # - gateway-rs
+
+volumes:
+  srcful-data:
+
+networks:
+  web-network:
+    driver: bridge
+

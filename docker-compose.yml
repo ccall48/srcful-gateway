@@ -1,13 +1,12 @@
 # Srcful & Helium Gateway
 
-version: "2.4"
+# version: "2.4"
 
 x-environment: &shared_env
   - REST_SERVICE_PORT: 5000 # should correspond to the port in the web service below
   - REST_SERVICE_PORT_INTERNAL: 5000 # should correspond to the port in the web service below
 
 services:
-
   # Reverse proxy service
   traefik:
     build: ./traefik
@@ -57,7 +56,7 @@ services:
     environment:
       <<: *shared_env
       GPIO_BUTTON_PIN: 7
-    restart: always
+    restart: unless-stopped
     labels:
       io.balena.features.dbus: 1 # needed for ble communication over bluez
       io.balena.features.kernel-modules: 1 # why needed? test?
@@ -67,6 +66,7 @@ services:
 
   gateway-rs:
     build: ./gateway-rs
+    restart: always
     network_mode: host
     devices:
       - /dev/i2c-1
@@ -80,21 +80,18 @@ services:
     restart: always
     privileged: true # set this to true or define the required devices to share with the container under the `devices` tag below
     network_mode: host # required to read host interface MAC instead of virtual one, you don't need this if you set the GATEWAY_EUI manually
-
     environment:
       MODEL: "RAK7248"
       USE_LIBGPIOD: 1
       RESET_GPIO: 25
       HAS_GPS: 0
-
       # Set GPS_DEV to a dummy value to prevent the packet forwarder from trying to initialize the GPS
       GPS_DEV: /dev/null
-
       # Helium settings
       SERVER_HOST: 127.0.0.1
       SERVER_PORT: 1680
-    depends_on:
-      - gateway-rs
+      #depends_on:
+      # - gateway-rs
 
 volumes:
   srcful-data:
@@ -102,3 +99,4 @@ volumes:
 networks:
   web-network:
     driver: bridge
+
